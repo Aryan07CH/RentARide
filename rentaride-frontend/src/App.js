@@ -6,6 +6,7 @@ import Footer from './components/common/Footer';
 import Login from './auth/Login';
 import Register from './auth/Register';
 import ProtectedRoute from './auth/ProtectedRoute';
+// import
 
 // Customer Components
 import CustomerDashboard from './components/customer/CustomerDashboard';
@@ -28,6 +29,9 @@ import AllBookings from './components/admin/AllBookings';
 import AllPayments from './components/admin/AllPayments';
 
 import { getToken, getUserRole } from './utils/auth';
+import LandingPage from './components/common/LandingPage';
+import Cities from './components/admin/Cities';
+import PickupPoints from './components/admin/PickupPoints';
 
 function App() {
   const isAuthenticated = !!getToken();
@@ -62,11 +66,15 @@ function App() {
             <Route path="/admin/users" element={<ProtectedRoute allowedRoles={['ADMIN']}><UserManagement /></ProtectedRoute>} />
             <Route path="/admin/bookings" element={<ProtectedRoute allowedRoles={['ADMIN']}><AllBookings /></ProtectedRoute>} />
             <Route path="/admin/payments" element={<ProtectedRoute allowedRoles={['ADMIN']}><AllPayments /></ProtectedRoute>} />
+            <Route path="/admin/cities" element={<ProtectedRoute allowedRoles={['ADMIN']}><Cities /></ProtectedRoute>} />
+            <Route path="/admin/pickup-points" element={<ProtectedRoute allowedRoles={['ADMIN']}><PickupPoints /></ProtectedRoute>} />
+
 
             {/* Default Route */}
-            <Route path="/" element={
+            {/* <Route path="/" element={
               isAuthenticated ? <Navigate to={`/${userRole?.toLowerCase()}`} /> : <Navigate to="/login" />
-            } />
+            } /> */}
+            <Route path='/' element={<LandingPage/>}/>
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
         </main>

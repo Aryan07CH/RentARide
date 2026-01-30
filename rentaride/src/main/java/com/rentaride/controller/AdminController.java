@@ -1,19 +1,11 @@
 package com.rentaride.controller;
 
+import com.rentaride.dto.request.CityRequest;
+import com.rentaride.dto.request.PickupPointRequest;
 import com.rentaride.dto.request.VendorApprovalRequest;
-import com.rentaride.dto.response.ApiResponse;
-import com.rentaride.dto.response.BookingResponse;
-import com.rentaride.dto.response.PaymentResponse;
-import com.rentaride.dto.response.UserResponse;
-import com.rentaride.dto.response.VehicleResponse;
-import com.rentaride.dto.response.VendorResponse;
+import com.rentaride.dto.response.*;
 import com.rentaride.enums.VerificationStatus;
-import com.rentaride.service.AdminService;
-import com.rentaride.service.BookingService;
-import com.rentaride.service.PaymentService;
-import com.rentaride.service.UserService;
-import com.rentaride.service.VehicleService;
-import com.rentaride.service.VendorService;
+import com.rentaride.service.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +24,9 @@ public class AdminController {
     private final UserService userService;
     private final BookingService bookingService;
     private final PaymentService paymentService;
+    private final CityService cityService;
+    private final PickupPointService pickupPointService;
+
 
     @GetMapping("/vendors")
     public ResponseEntity<ApiResponse<List<VendorResponse>>> getAllVendors() {
@@ -100,4 +95,57 @@ public class AdminController {
         List<PaymentResponse> payments = paymentService.getAllPayments();
         return ResponseEntity.ok(ApiResponse.success("All payments retrieved successfully", payments));
     }
+
+    @PostMapping("/cities")
+    public ResponseEntity<String> addCity(@RequestBody CityRequest request) {
+        cityService.addCity(request);
+        return ResponseEntity.ok("City added successfully");
+    }
+
+    @GetMapping("/cities")
+    public ResponseEntity<List<CityResponse>> getAllCities() {
+        return ResponseEntity.ok(cityService.getAllCities());
+    }
+    @PutMapping("/cities/{id}")
+    public ResponseEntity<String> updateCity(
+            @PathVariable Long id,
+            @RequestBody CityRequest request
+    ) {
+        cityService.updateCity(id, request);
+        return ResponseEntity.ok("City updated successfully");
+    }
+
+    @DeleteMapping("/cities/{id}")
+    public ResponseEntity<String> deleteCity(@PathVariable Long id) {
+        cityService.deleteCity(id);
+        return ResponseEntity.ok("City deleted successfully");
+    }
+
+
+    @PostMapping("/pickup-points")
+    public ResponseEntity<String> addPickupPoint(@RequestBody PickupPointRequest request) {
+        pickupPointService.addPickupPoint(request);
+        return ResponseEntity.ok("Pickup point added successfully");
+    }
+
+    @GetMapping("/pickup-points")
+    public ResponseEntity<List<PickupPointResponse>> getAllPickupPoints() {
+        return ResponseEntity.ok(pickupPointService.getAllPickupPoints());
+    }
+
+    @PutMapping("/pickup-points/{id}")
+    public ResponseEntity<String> updatePickupPoint(
+            @PathVariable Long id,
+            @RequestBody PickupPointRequest request
+    ) {
+        pickupPointService.updatePickupPoint(id, request);
+        return ResponseEntity.ok("Pickup point updated successfully");
+    }
+
+    @DeleteMapping("/pickup-points/{id}")
+    public ResponseEntity<String> deletePickupPoint(@PathVariable Long id) {
+        pickupPointService.deletePickupPoint(id);
+        return ResponseEntity.ok("Pickup point deleted successfully");
+    }
+
 }

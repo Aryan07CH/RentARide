@@ -40,6 +40,7 @@ const AdminDashboard = () => {
         totalUsers: usersRes.data.data.length,
         totalBookings: bookingsRes.data.data.length,
         totalPayments: paymentsRes.data.data.length
+
       });
     } catch (err) {
       console.error('Error fetching stats:', err);

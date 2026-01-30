@@ -60,6 +60,9 @@ const Navbar = () => {
             <Nav.Link as={Link} to="/admin/users">Users</Nav.Link>
             <Nav.Link as={Link} to="/admin/bookings">Bookings</Nav.Link>
             <Nav.Link as={Link} to="/admin/payments">Payments</Nav.Link>
+            <Nav.Link as={Link} to="/admin/cities">Cities</Nav.Link>
+            <Nav.Link as={Link} to="/admin/pickup-points">Pickup Points</Nav.Link>
+
             <NavDropdown title={user.name} align="end">
               <NavDropdown.Item onClick={handleLogout}>Logout</NavDropdown.Item>
             </NavDropdown>

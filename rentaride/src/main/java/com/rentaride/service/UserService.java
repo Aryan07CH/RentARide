@@ -22,6 +22,7 @@ public class UserService {
 
     private final UserRepository userRepository;
 
+
     public UserDetailsService userDetailsService() {
         return new UserDetailsService() {
             @Override
@@ -64,4 +65,5 @@ public class UserService {
                 user.getCreatedAt()
         );
     }
+
 }

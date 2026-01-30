@@ -3,6 +3,7 @@
 // CityService.java
 package com.rentaride.service;
 
+import com.rentaride.dto.request.CityRequest;
 import com.rentaride.dto.response.CityResponse;
 import com.rentaride.dto.response.PickupPointResponse;
 import com.rentaride.entity.City;
@@ -12,6 +13,7 @@ import com.rentaride.repository.CityRepository;
 import com.rentaride.repository.PickupPointRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -22,6 +24,21 @@ public class CityService {
     private final CityRepository cityRepository;
     private final PickupPointRepository pickupPointRepository;
 
+    public void addCity(CityRequest request) {
+
+        if (request.getCityName() == null || request.getCityName().isBlank()) {
+            throw new IllegalArgumentException("City name is required");
+        }
+
+        if (cityRepository.existsByCityNameIgnoreCase(request.getCityName())) {
+            throw new IllegalArgumentException("City already exists");
+        }
+
+        City city = new City();
+        city.setCityName(request.getCityName().trim());
+        cityRepository.save(city);
+    }
+
     public List<CityResponse> getAllCities() {
         return cityRepository.findAll()
                 .stream()
@@ -31,6 +48,22 @@ public class CityService {
                 ))
                 .toList();
     }
+    @Transactional
+    public void updateCity(Long cityId, CityRequest request) {
+        City city = cityRepository.findById(cityId)
+                .orElseThrow(() -> new ResourceNotFoundException("City not found"));
+
+        city.setCityName(request.getCityName().trim());
+    }
+
+    @Transactional
+    public void deleteCity(Long cityId) {
+        City city = cityRepository.findById(cityId)
+                .orElseThrow(() -> new ResourceNotFoundException("City not found"));
+
+        cityRepository.delete(city);
+    }
+
 
     public City getCityById(Long id) {
         return cityRepository.findById(id)
@@ -38,7 +71,6 @@ public class CityService {
     }
 
     public List<PickupPointResponse> getPickupPointsByCity(Long cityId) {
-
         City city = cityRepository.findById(cityId)
                 .orElseThrow(() -> new ResourceNotFoundException("City not found"));
 
@@ -46,11 +78,11 @@ public class CityService {
                 .stream()
                 .map(pp -> new PickupPointResponse(
                         pp.getPickupPointId(),
-                        pp.getPickupPointName()
+                        pp.getPickupPointName(),
+                        city.getCityName()
                 ))
                 .toList();
     }
-
 
     public PickupPoint getPickupPointById(Long id) {
         return pickupPointRepository.findById(id)

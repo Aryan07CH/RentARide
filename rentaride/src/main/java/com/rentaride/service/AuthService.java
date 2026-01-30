@@ -16,10 +16,12 @@ import com.rentaride.repository.UserRepository;
 import com.rentaride.repository.VendorRepository;
 import com.rentaride.util.EncryptionUtil;
 import com.rentaride.util.ValidationUtil;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -135,5 +137,10 @@ public class AuthService {
         return jwtService.generateToken(userDetails);
     }
 
+    @PostConstruct
+    public void generateAdminPassword() {
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+        System.out.println("ADMIN PASSWORD HASH = " + encoder.encode("admin123"));
+    }
 
 }

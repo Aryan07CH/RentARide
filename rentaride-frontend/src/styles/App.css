@@ -322,3 +322,18 @@ footer {
     page-break-inside: avoid;
   }
 }
+/* Smooth hover and transitions */
+.custom-table tbody tr {
+  transition: all 0.2s ease-in-out;
+}
+
+.custom-table tbody tr:hover {
+  background-color: #f8f9fa !important;
+  transform: scale(1.002);
+}
+
+/* Give the badges a soft look */
+.bg-info-subtle {
+  background-color: #e1f5fe !important;
+  color: #0288d1 !important;
+}

@@ -8,4 +8,5 @@ import lombok.Data;
 public class PickupPointResponse {
     private Long pickupPointId;
     private String pickupPointName;
+    private String cityName;
 }

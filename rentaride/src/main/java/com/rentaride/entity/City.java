@@ -1,5 +1,6 @@
 package com.rentaride.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -23,6 +24,7 @@ public class City {
     @Column(name = "city_name", nullable = false, unique = true, length = 100)
     private String cityName;
 
+    @JsonBackReference
     @OneToMany(mappedBy = "city", cascade = CascadeType.ALL)
     private List<PickupPoint> pickupPoints = new ArrayList<>();
 }
