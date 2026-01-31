@@ -1,3 +1,4 @@
+// ==================== 1. Customer.java (ADD LICENSE NUMBER FIELD) ====================
 package com.rentaride.entity;
 
 import jakarta.persistence.*;
@@ -18,9 +19,15 @@ import java.util.List;
 @PrimaryKeyJoinColumn(name = "customer_id")
 public class Customer extends User {
 
+    // ==================== ADD THIS FIELD ====================
+    @Column(name = "license_number", unique = true, length = 20)
+    private String licenseNumber;
+    // ========================================================
+
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL)
     private List<Booking> bookings = new ArrayList<>();
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL)
     private List<Rating> ratings = new ArrayList<>();
 }
+

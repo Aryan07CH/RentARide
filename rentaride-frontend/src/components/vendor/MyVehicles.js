@@ -1,4 +1,4 @@
-// ==================== src/components/vendor/MyVehicles.js ====================
+// ==================== src/components/vendor/MyVehicles.js (UPDATED) ====================
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Badge, Button, Alert, Modal, Form } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
@@ -15,7 +15,11 @@ const MyVehicles = () => {
   const [editingVehicle, setEditingVehicle] = useState(null);
   const [editForm, setEditForm] = useState({
     model: '',
-    pricePerDay: ''
+    pricePerDay: '',
+    mileage: '',
+    fuelType: '',
+    numberOfSeats: '',
+    registrationNumber: ''
   });
 
   useEffect(() => {
@@ -48,7 +52,11 @@ const MyVehicles = () => {
     setEditingVehicle(vehicle);
     setEditForm({
       model: vehicle.model,
-      pricePerDay: vehicle.pricePerDay
+      pricePerDay: vehicle.pricePerDay,
+      mileage: vehicle.mileage || '',
+      fuelType: vehicle.fuelType || '',
+      numberOfSeats: vehicle.numberOfSeats || '',
+      registrationNumber: vehicle.registrationNumber || ''
     });
     setShowEditModal(true);
   };
@@ -64,13 +72,32 @@ const MyVehicles = () => {
       return;
     }
 
+    if (!editForm.mileage || parseFloat(editForm.mileage) <= 0) {
+      setError('Please provide valid mileage');
+      return;
+    }
+
+    if (!editForm.fuelType) {
+      setError('Please select fuel type');
+      return;
+    }
+
+    if (editingVehicle.type === 'CAR' && (!editForm.numberOfSeats || parseInt(editForm.numberOfSeats) < 2)) {
+      setError('Please provide valid number of seats for car');
+      return;
+    }
+
     try {
       setLoading(true);
       const payload = {
         model: editForm.model.trim(),
         type: editingVehicle.type,
         pricePerDay: parseFloat(editForm.pricePerDay),
-        pickupPointId: editingVehicle.pickupPointId
+        pickupPointId: editingVehicle.pickupPointId,
+        mileage: parseFloat(editForm.mileage),
+        fuelType: editForm.fuelType,
+        numberOfSeats: editingVehicle.type === 'CAR' ? parseInt(editForm.numberOfSeats) : null,
+        registrationNumber: editForm.registrationNumber.trim().toUpperCase()
       };
       
       await axiosInstance.put(`/vendor/vehicles/${editingVehicle.vehicleId}`, payload);
@@ -129,9 +156,27 @@ const MyVehicles = () => {
 
                 <div className="mb-3">
                   <div className="d-flex justify-content-between mb-2">
+                    <span className="text-muted">Registration No:</span>
+                    <strong>{vehicle.registrationNumber || 'N/A'}</strong>
+                  </div>
+                  <div className="d-flex justify-content-between mb-2">
                     <span className="text-muted">Price per day:</span>
                     <strong className="text-primary">{formatCurrency(vehicle.pricePerDay)}</strong>
                   </div>
+                  <div className="d-flex justify-content-between mb-2">
+                    <span className="text-muted">Mileage:</span>
+                    <span>{vehicle.mileage || 'N/A'} km/l</span>
+                  </div>
+                  <div className="d-flex justify-content-between mb-2">
+                    <span className="text-muted">Fuel Type:</span>
+                    <Badge bg="secondary">{vehicle.fuelType || 'N/A'}</Badge>
+                  </div>
+                  {vehicle.type === 'CAR' && (
+                    <div className="d-flex justify-content-between mb-2">
+                      <span className="text-muted">Seats:</span>
+                      <span>{vehicle.numberOfSeats || 'N/A'}</span>
+                    </div>
+                  )}
                   <div className="d-flex justify-content-between mb-2">
                     <span className="text-muted">Pickup Point:</span>
                     <span className="text-end small">{vehicle.pickupPointName}</span>
@@ -175,35 +220,110 @@ const MyVehicles = () => {
       </Row>
 
       {/* Edit Vehicle Modal */}
-      <Modal show={showEditModal} onHide={() => setShowEditModal(false)}>
+      <Modal show={showEditModal} onHide={() => setShowEditModal(false)} size="lg">
         <Modal.Header closeButton>
           <Modal.Title>Edit Vehicle</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <Form>
-            <Form.Group className="mb-3">
-              <Form.Label>Vehicle Model</Form.Label>
-              <Form.Control
-                type="text"
-                name="model"
-                value={editForm.model}
-                onChange={handleEditFormChange}
-                placeholder="Enter vehicle model"
-              />
-            </Form.Group>
+            <Row>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Vehicle Model</Form.Label>
+                  <Form.Control
+                    type="text"
+                    name="model"
+                    value={editForm.model}
+                    onChange={handleEditFormChange}
+                    placeholder="Enter vehicle model"
+                  />
+                </Form.Group>
+              </Col>
 
-            <Form.Group className="mb-3">
-              <Form.Label>Price Per Day (₹)</Form.Label>
-              <Form.Control
-                type="number"
-                name="pricePerDay"
-                value={editForm.pricePerDay}
-                onChange={handleEditFormChange}
-                placeholder="Enter daily rental price"
-                min="0"
-                step="0.01"
-              />
-            </Form.Group>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Registration Number</Form.Label>
+                  <Form.Control
+                    type="text"
+                    name="registrationNumber"
+                    value={editForm.registrationNumber}
+                    onChange={handleEditFormChange}
+                    placeholder="e.g., MH-01-AB-1234"
+                    maxLength={20}
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+
+            <Row>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Price Per Day (₹)</Form.Label>
+                  <Form.Control
+                    type="number"
+                    name="pricePerDay"
+                    value={editForm.pricePerDay}
+                    onChange={handleEditFormChange}
+                    placeholder="Enter daily rental price"
+                    min="0"
+                    step="0.01"
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+
+            <Row>
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Mileage (km/l)</Form.Label>
+                  <Form.Control
+                    type="number"
+                    name="mileage"
+                    value={editForm.mileage}
+                    onChange={handleEditFormChange}
+                    placeholder="Enter mileage"
+                    min="0"
+                    step="0.1"
+                  />
+                </Form.Group>
+              </Col>
+
+              <Col md={6}>
+                <Form.Group className="mb-3">
+                  <Form.Label>Fuel Type</Form.Label>
+                  <Form.Select
+                    name="fuelType"
+                    value={editForm.fuelType}
+                    onChange={handleEditFormChange}
+                  >
+                    <option value="">Select fuel type...</option>
+                    <option value="PETROL">Petrol</option>
+                    <option value="DIESEL">Diesel</option>
+                    <option value="ELECTRIC">Electric</option>
+                    <option value="CNG">CNG</option>
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+            </Row>
+
+            {editingVehicle?.type === 'CAR' && (
+              <Row>
+                <Col md={6}>
+                  <Form.Group className="mb-3">
+                    <Form.Label>Number of Seats</Form.Label>
+                    <Form.Control
+                      type="number"
+                      name="numberOfSeats"
+                      value={editForm.numberOfSeats}
+                      onChange={handleEditFormChange}
+                      placeholder="Enter number of seats"
+                      min="2"
+                      max="10"
+                    />
+                  </Form.Group>
+                </Col>
+              </Row>
+            )}
           </Form>
         </Modal.Body>
         <Modal.Footer>

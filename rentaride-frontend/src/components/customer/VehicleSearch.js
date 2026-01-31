@@ -1,5 +1,4 @@
-
-// ==================== src/components/customer/VehicleSearch.js ====================
+// ==================== src/components/customer/VehicleSearch.js (UPDATED) ====================
 import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Form, Button, Badge, Alert } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
@@ -148,9 +147,29 @@ const VehicleSearch = () => {
                     
                     <div className="mb-3">
                       <div className="d-flex justify-content-between mb-2">
+                        <span className="text-muted">Registration:</span>
+                        <strong className="small">{vehicle.registrationNumber || 'N/A'}</strong>
+                      </div>
+                      <div className="d-flex justify-content-between mb-2">
                         <span className="text-muted">Price per day:</span>
                         <strong className="text-primary">{formatCurrency(vehicle.pricePerDay)}</strong>
                       </div>
+                      <div className="d-flex justify-content-between mb-2">
+                        <span className="text-muted">Mileage:</span>
+                        <span>{vehicle.mileage ? `${vehicle.mileage} km/l` : 'N/A'}</span>
+                      </div>
+                      <div className="d-flex justify-content-between mb-2">
+                        <span className="text-muted">Fuel Type:</span>
+                        <Badge bg="secondary">{vehicle.fuelType || 'N/A'}</Badge>
+                      </div>
+                      {vehicle.type === 'CAR' && vehicle.numberOfSeats && (
+                        <div className="d-flex justify-content-between mb-2">
+                          <span className="text-muted">Seats:</span>
+                          <span>
+                            <i className="bi bi-person-fill"></i> {vehicle.numberOfSeats}
+                          </span>
+                        </div>
+                      )}
                       <div className="d-flex justify-content-between mb-2">
                         <span className="text-muted">Vendor:</span>
                         <span>{vehicle.vendorName}</span>

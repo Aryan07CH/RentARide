@@ -1,5 +1,7 @@
+// ==================== 1. Vehicle.java (ADD REGISTRATION NUMBER FIELD) ====================
 package com.rentaride.entity;
 
+import com.rentaride.enums.FuelType;
 import com.rentaride.enums.VehicleStatus;
 import com.rentaride.enums.VehicleType;
 import jakarta.persistence.*;
@@ -39,6 +41,21 @@ public class Vehicle {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private VehicleStatus status = VehicleStatus.PENDING;
+
+    @Column(precision = 5, scale = 2)
+    private BigDecimal mileage;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fuel_type", length = 20)
+    private FuelType fuelType;
+
+    @Column(name = "number_of_seats")
+    private Integer numberOfSeats;
+
+    // ==================== ADD THIS FIELD ====================
+    @Column(name = "registration_number", unique = true, length = 20)
+    private String registrationNumber;
+    // ========================================================
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vendor_id", nullable = false)

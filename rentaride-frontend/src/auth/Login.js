@@ -57,11 +57,19 @@ const Login = () => {
       const response = await axiosInstance.post('/auth/login', formData);
       const { data } = response.data;
       
+      // Check if user is blocked
+      if (data.status === 'BLOCKED') {
+        setApiError('Your account has been blocked by the administrator. Please contact support for assistance.');
+        setLoading(false);
+        return;
+      }
+      
       setAuth(data.token, {
         userId: data.userId,
         name: data.name,
         email: data.email,
-        role: data.role
+        role: data.role,
+        status: data.status
       });
       
       const role = data.role.toLowerCase();

@@ -6,6 +6,7 @@ import com.rentaride.entity.PickupPoint;
 import com.rentaride.entity.Vehicle;
 import com.rentaride.entity.Vendor;
 import com.rentaride.enums.VehicleStatus;
+import com.rentaride.enums.VehicleType;
 import com.rentaride.exception.ForbiddenException;
 import com.rentaride.exception.ResourceNotFoundException;
 import com.rentaride.repository.VehicleRepository;
@@ -32,6 +33,10 @@ public class VehicleService {
 
         PickupPoint pickupPoint = cityService.getPickupPointById(request.getPickupPointId());
 
+        // ==================== VALIDATION FOR NEW FIELDS ====================
+        validateVehicleRequest(request);
+        // ===================================================================
+
         Vehicle vehicle = new Vehicle();
         vehicle.setModel(request.getModel());
         vehicle.setType(request.getType());
@@ -40,6 +45,13 @@ public class VehicleService {
         vehicle.setStatus(VehicleStatus.PENDING);
         vehicle.setVendor(vendor);
         vehicle.setPickupPoint(pickupPoint);
+
+        // ==================== SET NEW FIELDS ====================
+        vehicle.setMileage(request.getMileage());
+        vehicle.setFuelType(request.getFuelType());
+        vehicle.setNumberOfSeats(request.getNumberOfSeats());
+        vehicle.setRegistrationNumber(request.getRegistrationNumber().toUpperCase());
+        // ========================================================
 
         vehicle = vehicleRepository.save(vehicle);
         return convertToResponse(vehicle);
@@ -55,14 +67,52 @@ public class VehicleService {
 
         PickupPoint pickupPoint = cityService.getPickupPointById(request.getPickupPointId());
 
+        // ==================== CHECK REGISTRATION NUMBER IF CHANGED ====================
+        if (!vehicle.getRegistrationNumber().equalsIgnoreCase(request.getRegistrationNumber())) {
+            if (vehicleRepository.existsByRegistrationNumber(request.getRegistrationNumber().toUpperCase())) {
+                throw new IllegalArgumentException("Vehicle with this registration number already exists");
+            }
+            vehicle.setRegistrationNumber(request.getRegistrationNumber().toUpperCase());
+        }
+        // ==============================================================================
+
+        validateVehicleRequest(request);
+
         vehicle.setModel(request.getModel());
         vehicle.setType(request.getType());
         vehicle.setPricePerDay(request.getPricePerDay());
         vehicle.setPickupPoint(pickupPoint);
+        vehicle.setMileage(request.getMileage());
+        vehicle.setFuelType(request.getFuelType());
+        vehicle.setNumberOfSeats(request.getNumberOfSeats());
 
         vehicle = vehicleRepository.save(vehicle);
         return convertToResponse(vehicle);
     }
+
+    // ==================== NEW VALIDATION METHOD ====================
+    private void validateVehicleRequest(VehicleRequest request) {
+        // For cars, numberOfSeats is mandatory
+        if (request.getType() == VehicleType.CAR) {
+            if (request.getNumberOfSeats() == null) {
+                throw new IllegalArgumentException("Number of seats is required for cars");
+            }
+            if (request.getNumberOfSeats() < 2 || request.getNumberOfSeats() > 10) {
+                throw new IllegalArgumentException("Number of seats must be between 2 and 10 for cars");
+            }
+        }
+
+        // For bikes, numberOfSeats should be null
+        if (request.getType() == VehicleType.BIKE && request.getNumberOfSeats() != null) {
+            throw new IllegalArgumentException("Number of seats should not be specified for bikes");
+        }
+
+        // Validate mileage
+        if (request.getMileage().compareTo(java.math.BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Mileage must be greater than 0");
+        }
+    }
+    // ===============================================================
 
     public Vehicle findById(Long id) {
         return vehicleRepository.findById(id)
@@ -81,6 +131,13 @@ public class VehicleService {
                 .collect(Collectors.toList());
     }
 
+    // ==================== NEW METHOD: Get all vehicles ====================
+    public List<VehicleResponse> getAllVehicles() {
+        return vehicleRepository.findAll().stream()
+                .map(this::convertToResponse)
+                .collect(Collectors.toList());
+    }
+    // ======================================================================
 
     public List<VehicleResponse> getPendingVehicles() {
         return vehicleRepository.findByStatus(VehicleStatus.PENDING).stream()
@@ -96,6 +153,12 @@ public class VehicleService {
     }
 
     private VehicleResponse convertToResponse(Vehicle vehicle) {
+
+        String cityName = null;
+        if (vehicle.getPickupPoint() != null && vehicle.getPickupPoint().getCity() != null) {
+            cityName = vehicle.getPickupPoint().getCity().getCityName();
+        }
+
         return new VehicleResponse(
                 vehicle.getVehicleId(),
                 vehicle.getModel(),
@@ -103,11 +166,17 @@ public class VehicleService {
                 vehicle.getPricePerDay(),
                 vehicle.getAvailability(),
                 vehicle.getStatus(),
+                vehicle.getMileage(),
+                vehicle.getFuelType(),
+                vehicle.getNumberOfSeats(),
                 vehicle.getVendor().getUserId(),
                 vehicle.getVendor().getName(),
                 vehicle.getPickupPoint().getPickupPointId(),
                 vehicle.getPickupPoint().getPickupPointName(),
-                vehicle.getPickupPoint().getCity().getCityName()
+                cityName,                               // ✅ SAFE
+                vehicle.getRegistrationNumber()
         );
     }
+
+
 }

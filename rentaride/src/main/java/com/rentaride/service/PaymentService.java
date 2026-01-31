@@ -1,4 +1,4 @@
-// PaymentService.java
+// ==================== 2. PaymentService.java (ADD ONE METHOD) ====================
 package com.rentaride.service;
 
 import com.rentaride.dto.request.PaymentRequest;
@@ -7,6 +7,7 @@ import com.rentaride.entity.Booking;
 import com.rentaride.entity.Payment;
 import com.rentaride.enums.PaymentStatus;
 import com.rentaride.exception.BadRequestException;
+import com.rentaride.repository.BookingRepository;
 import com.rentaride.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ public class PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final BookingService bookingService;
+    private final BookingRepository bookingRepository; // ADD THIS
 
     @Transactional
     public PaymentResponse processPayment(Long customerId, PaymentRequest request) {
@@ -69,6 +71,20 @@ public class PaymentService {
                 .map(this::convertToResponse)
                 .collect(Collectors.toList());
     }
+
+    // ==================== ADD THIS NEW METHOD ====================
+    public List<PaymentResponse> getCustomerPayments(Long customerId) {
+        // Get all bookings for this customer
+        List<Booking> bookings = bookingRepository.findByCustomer_UserId(customerId);
+
+        // Get payments for these bookings
+        List<Payment> payments = paymentRepository.findByBookingIn(bookings);
+
+        return payments.stream()
+                .map(this::convertToResponse)
+                .collect(Collectors.toList());
+    }
+    // ============================================================
 
     private PaymentResponse convertToResponse(Payment payment) {
         return new PaymentResponse(

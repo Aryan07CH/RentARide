@@ -4,8 +4,6 @@ import com.rentaride.dto.request.BookingRequest;
 import com.rentaride.dto.request.PaymentRequest;
 import com.rentaride.dto.request.RatingRequest;
 import com.rentaride.dto.response.*;
-import com.rentaride.entity.City;
-import com.rentaride.entity.PickupPoint;
 import com.rentaride.entity.Rating;
 import com.rentaride.service.*;
 import jakarta.validation.Valid;
@@ -85,6 +83,15 @@ public class CustomerController {
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Payment processed successfully", response));
     }
+
+    // ==================== CHANGED PATH TO AVOID CONFLICT ====================
+    @GetMapping("/payments/history")
+    public ResponseEntity<ApiResponse<List<PaymentResponse>>> getMyPayments(Authentication authentication) {
+        Long customerId = getUserIdFromAuth(authentication);
+        List<PaymentResponse> payments = paymentService.getCustomerPayments(customerId);
+        return ResponseEntity.ok(ApiResponse.success("Payments retrieved successfully", payments));
+    }
+    // ========================================================================
 
     @GetMapping("/payments/booking/{bookingId}")
     public ResponseEntity<ApiResponse<PaymentResponse>> getPaymentByBooking(@PathVariable Long bookingId) {

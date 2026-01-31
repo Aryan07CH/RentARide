@@ -1,6 +1,7 @@
 package com.rentaride.service;
 
 import com.rentaride.dto.response.UserResponse;
+import com.rentaride.entity.Customer;
 import com.rentaride.entity.User;
 import com.rentaride.enums.Role;
 import com.rentaride.exception.ResourceNotFoundException;
@@ -56,14 +57,22 @@ public class UserService {
     }
 
     private UserResponse convertToResponse(User user) {
-        return new UserResponse(
-                user.getUserId(),
-                user.getName(),
-                user.getEmail(),
-                user.getRole(),
-                user.getStatus(),
-                user.getCreatedAt()
-        );
+        UserResponse response = new UserResponse();
+        response.setUserId(user.getUserId());
+        response.setName(user.getName());
+        response.setEmail(user.getEmail());
+        response.setRole(user.getRole());
+        response.setStatus(user.getStatus());
+        response.setCreatedAt(user.getCreatedAt());
+
+        // ==================== ADD LICENSE NUMBER FOR CUSTOMERS ====================
+        if (user instanceof Customer) {
+            response.setLicenseNumber(((Customer) user).getLicenseNumber());
+        }
+        // ==========================================================================
+
+        return response;
+
     }
 
 }

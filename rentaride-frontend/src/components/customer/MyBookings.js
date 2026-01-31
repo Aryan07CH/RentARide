@@ -95,9 +95,46 @@ const MyBookings = () => {
     }
   };
 
-  const handlePayment = (booking) => {
-    setSelectedBooking(booking);
-    setShowPaymentModal(true);
+  const handlePayment = async (booking) => {
+    // Check if booking already has a successful payment
+    if (booking.paymentStatus === 'SUCCESS') {
+      alert('Payment has already been completed for this booking.');
+      return;
+    }
+    
+    try {
+      setLoading(true);
+      // Check if payment already exists for this booking
+      const response = await axiosInstance.get(`/customer/payments/booking/${booking.bookingId}`);
+      
+      if (response.data.data) {
+        const existingPayment = response.data.data;
+        
+        if (existingPayment.paymentStatus === 'SUCCESS') {
+          alert('Payment has already been completed for this booking.');
+          fetchBookings(); // Refresh to update UI
+          return;
+        } else if (existingPayment.paymentStatus === 'PENDING') {
+          alert('Payment is pending for this booking.');
+          fetchBookings(); // Refresh to update UI
+          return;
+        } else {
+          // Payment exists but failed - still show modal for retry
+          setSelectedBooking(booking);
+          setShowPaymentModal(true);
+        }
+      }
+    } catch (err) {
+      // If no payment found (404), proceed to show payment modal
+      if (err.response?.status === 404 || err.response?.data?.message?.includes('No payment found')) {
+        setSelectedBooking(booking);
+        setShowPaymentModal(true);
+      } else {
+        setError(err.response?.data?.message || 'Failed to check payment status');
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleProcessPayment = async () => {
@@ -108,6 +145,8 @@ const MyBookings = () => {
 
     try {
       setLoading(true);
+      setError(''); // Clear any previous errors
+      
       const payload = {
         bookingId: selectedBooking.bookingId,
         paymentMode: paymentMode
@@ -117,16 +156,30 @@ const MyBookings = () => {
       
       if (response.data.data.paymentStatus === 'SUCCESS') {
         alert('Payment successful!');
+        setShowPaymentModal(false);
+        setPaymentMode('');
+        setSelectedBooking(null);
+        fetchBookings();
       } else {
         alert('Payment failed. Please try again.');
+        setShowPaymentModal(false);
+        setPaymentMode('');
+        setSelectedBooking(null);
+        fetchBookings();
       }
-      
-      setShowPaymentModal(false);
-      setPaymentMode('');
-      setSelectedBooking(null);
-      fetchBookings();
     } catch (err) {
-      setError(err.response?.data?.message || 'Payment processing failed');
+      const errorMessage = err.response?.data?.message || 'Payment processing failed';
+      
+      // If payment already exists, refresh bookings to get updated status
+      if (errorMessage.includes('already exists')) {
+        alert('A payment already exists for this booking. Refreshing booking status...');
+        setShowPaymentModal(false);
+        setPaymentMode('');
+        setSelectedBooking(null);
+        fetchBookings();
+      } else {
+        setError(errorMessage);
+      }
     } finally {
       setLoading(false);
     }
@@ -189,15 +242,37 @@ const MyBookings = () => {
                 </div>
 
                 <div className="d-grid gap-2">
+                  {/* Show "Payment Completed" badge only when payment is successful */}
+                  {booking.bookingStatus === 'BOOKED' && booking.paymentStatus === 'SUCCESS' && (
+                    <Badge bg="success" className="py-2">Payment Completed</Badge>
+                  )}
+                  
+                  {/* Show payment status badge for pending payments */}
+                  {booking.bookingStatus === 'BOOKED' && booking.paymentStatus === 'PENDING' && (
+                    <Badge bg="warning" className="py-2">Payment Pending</Badge>
+                  )}
+                  
+                  {/* Show "Make Payment" button only when there's no payment status */}
                   {booking.bookingStatus === 'BOOKED' && !booking.paymentStatus && (
                     <Button variant="success" size="sm" onClick={() => handlePayment(booking)}>
                       Make Payment
                     </Button>
                   )}
-                  {booking.bookingStatus === 'BOOKED' && booking.paymentStatus === 'SUCCESS' && (
-                    <Badge bg="success" className="py-2">Payment Completed</Badge>
+                  
+                  {/* Show "Retry Payment" button only when payment failed */}
+                  {booking.bookingStatus === 'BOOKED' && 
+                   booking.paymentStatus && 
+                   booking.paymentStatus !== 'SUCCESS' && 
+                   booking.paymentStatus !== 'PENDING' && (
+                    <Button variant="warning" size="sm" onClick={() => handlePayment(booking)}>
+                      Retry Payment
+                    </Button>
                   )}
-                  {booking.bookingStatus === 'BOOKED' && new Date(booking.startDate) > new Date() && (
+                  
+                  {/* Show cancel button only for booked status, payment not successful, and future bookings */}
+                  {booking.bookingStatus === 'BOOKED' && 
+                   booking.paymentStatus !== 'SUCCESS' && 
+                   new Date(booking.startDate) > new Date() && (
                     <Button 
                       variant="outline-danger" 
                       size="sm" 

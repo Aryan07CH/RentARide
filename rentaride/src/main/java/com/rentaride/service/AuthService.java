@@ -11,17 +11,16 @@ import com.rentaride.enums.Role;
 import com.rentaride.enums.UserStatus;
 import com.rentaride.enums.VerificationStatus;
 import com.rentaride.exception.BadRequestException;
+import com.rentaride.exception.ForbiddenException;
 import com.rentaride.repository.CustomerRepository;
 import com.rentaride.repository.UserRepository;
 import com.rentaride.repository.VendorRepository;
 import com.rentaride.util.EncryptionUtil;
 import com.rentaride.util.ValidationUtil;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,11 +44,22 @@ public class AuthService {
             throw new BadRequestException("Email already exists");
         }
 
+        // ==================== ADD LICENSE NUMBER CHECK ====================
+        if (customerRepository.existsByLicenseNumber(request.getLicenseNumber())) {
+            throw new BadRequestException("License number already registered");
+        }
+        // ==================================================================
+
         Customer customer = new Customer();
         customer.setName(request.getName());
         customer.setEmail(request.getEmail());
         customer.setPassword(passwordEncoder.encode(request.getPassword()));
         customer.setRole(Role.CUSTOMER);
+        customer.setStatus(UserStatus.ACTIVE);
+
+        // ==================== ADD LICENSE NUMBER ====================
+        customer.setLicenseNumber(request.getLicenseNumber().toUpperCase());
+        // ============================================================
 
         customer = customerRepository.save(customer);
 
@@ -60,9 +70,11 @@ public class AuthService {
                 customer.getEmail(),
                 customer.getRole(),
                 customer.getUserId(),
-                customer.getName()
+                customer.getName(),
+                customer.getStatus()
         );
     }
+
 
     @Transactional
     public AuthResponse registerVendor(VendorRegisterRequest request) {
@@ -97,6 +109,7 @@ public class AuthService {
         vendor.setAadhaarNumber(encryptedAadhaar);
         vendor.setPanNumber(encryptedPan);
         vendor.setVerificationStatus(VerificationStatus.PENDING);
+        vendor.setStatus(UserStatus.ACTIVE); // Set default status
 
         vendor = vendorRepository.save(vendor);
 
@@ -107,7 +120,8 @@ public class AuthService {
                 vendor.getEmail(),
                 vendor.getRole(),
                 vendor.getUserId(),
-                vendor.getName()
+                vendor.getName(),
+                vendor.getStatus() // Include status in response
         );
     }
 
@@ -120,6 +134,13 @@ public class AuthService {
         );
 
         User user = userService.findByEmail(request.getEmail());
+
+        // ==================== CHECK IF USER IS BLOCKED ====================
+        if (user.getStatus() == UserStatus.BLOCKED) {
+            throw new ForbiddenException("Your account has been blocked by the administrator. Please contact support for assistance.");
+        }
+        // ==================================================================
+
         String token = generateToken(user.getEmail());
 
         return new AuthResponse(
@@ -127,20 +148,13 @@ public class AuthService {
                 user.getEmail(),
                 user.getRole(),
                 user.getUserId(),
-                user.getName()
+                user.getName(),
+                user.getStatus() // Include status in response
         );
-
     }
 
     private String generateToken(String email) {
         UserDetails userDetails = userService.userDetailsService().loadUserByUsername(email);
         return jwtService.generateToken(userDetails);
     }
-
-    @PostConstruct
-    public void generateAdminPassword() {
-        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        System.out.println("ADMIN PASSWORD HASH = " + encoder.encode("admin123"));
-    }
-
 }

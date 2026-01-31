@@ -3,6 +3,7 @@
 package com.rentaride.dto.response;
 
 import com.rentaride.enums.Role;
+import com.rentaride.enums.UserStatus;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,4 +17,5 @@ public class AuthResponse {
     private Role role;
     private Long userId;
     private String name;
+    private UserStatus status;
 }

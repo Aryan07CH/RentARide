@@ -1,8 +1,14 @@
-
 // ==================== src/utils/constants.js ====================
 export const VEHICLE_TYPES = {
   CAR: 'CAR',
   BIKE: 'BIKE'
+};
+
+export const FUEL_TYPES = {
+  PETROL: 'PETROL',
+  DIESEL: 'DIESEL',
+  ELECTRIC: 'ELECTRIC',
+  CNG: 'CNG'
 };
 
 export const VERIFICATION_STATUS = {
@@ -34,4 +40,3 @@ export const USER_ROLES = {
   VENDOR: 'VENDOR',
   CUSTOMER: 'CUSTOMER'
 };
-

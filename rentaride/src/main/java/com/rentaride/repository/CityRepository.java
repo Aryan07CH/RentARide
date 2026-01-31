@@ -10,6 +10,6 @@ import java.util.Optional;
 
 @Repository
 public interface CityRepository extends JpaRepository<City, Long> {
-
     boolean existsByCityNameIgnoreCase(String cityName);
+    Optional<City> findByCityName(String cityName);
 }

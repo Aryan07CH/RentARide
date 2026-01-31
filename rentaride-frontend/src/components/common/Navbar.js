@@ -62,7 +62,6 @@ const Navbar = () => {
             <Nav.Link as={Link} to="/admin/payments">Payments</Nav.Link>
             <Nav.Link as={Link} to="/admin/cities">Cities</Nav.Link>
             <Nav.Link as={Link} to="/admin/pickup-points">Pickup Points</Nav.Link>
-
             <NavDropdown title={user.name} align="end">
               <NavDropdown.Item onClick={handleLogout}>Logout</NavDropdown.Item>
             </NavDropdown>
@@ -74,10 +73,28 @@ const Navbar = () => {
     }
   };
 
+  // Determine the home URL based on authentication and role
+  const getHomeUrl = () => {
+    if (!authenticated) {
+      return '/login';
+    }
+    
+    switch (user?.role) {
+      case 'CUSTOMER':
+        return '/customer';
+      case 'VENDOR':
+        return '/vendor';
+      case 'ADMIN':
+        return '/admin';
+      default:
+        return '/';
+    }
+  };
+
   return (
     <BSNavbar bg="white" expand="lg" className="shadow-sm">
       <Container>
-        <BSNavbar.Brand as={Link} to="/" className="fw-bold text-primary">
+        <BSNavbar.Brand as={Link} to={getHomeUrl()} className="fw-bold text-primary">
           🚗 RentARide
         </BSNavbar.Brand>
         <BSNavbar.Toggle aria-controls="basic-navbar-nav" />

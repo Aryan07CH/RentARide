@@ -1,3 +1,4 @@
+
 // ==================== src/auth/Register.js ====================
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
@@ -12,7 +13,8 @@ const Register = () => {
     name: '',
     email: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    licenseNumber: ''
   });
   const [vendorData, setVendorData] = useState({
     name: '',
@@ -68,6 +70,14 @@ const Register = () => {
     
     if (customerData.password !== customerData.confirmPassword) {
       newErrors.confirmPassword = 'Passwords do not match';
+    }
+
+    if (!customerData.licenseNumber.trim()) {
+      newErrors.licenseNumber = 'License number is required';
+    } else if (customerData.licenseNumber.trim().length < 5) {
+      newErrors.licenseNumber = 'License number must be at least 5 characters';
+    } else if (!/^[A-Z0-9-]+$/i.test(customerData.licenseNumber)) {
+      newErrors.licenseNumber = 'License number can only contain letters, numbers, and hyphens';
     }
     
     return newErrors;
@@ -129,7 +139,8 @@ const Register = () => {
       const payload = {
         name: customerData.name.trim(),
         email: customerData.email.trim(),
-        password: customerData.password
+        password: customerData.password,
+        licenseNumber: customerData.licenseNumber.trim().toUpperCase()
       };
       
       await axiosInstance.post('/auth/register/customer', payload);
@@ -234,6 +245,25 @@ const Register = () => {
                       <Form.Control.Feedback type="invalid">
                         {errors.email}
                       </Form.Control.Feedback>
+                    </Form.Group>
+
+                    <Form.Group className="mb-3">
+                      <Form.Label>License Number</Form.Label>
+                      <Form.Control
+                        type="text"
+                        name="licenseNumber"
+                        value={customerData.licenseNumber}
+                        onChange={handleCustomerChange}
+                        isInvalid={!!errors.licenseNumber}
+                        placeholder="e.g., DL1234567890123"
+                        maxLength={20}
+                      />
+                      <Form.Control.Feedback type="invalid">
+                        {errors.licenseNumber}
+                      </Form.Control.Feedback>
+                      <Form.Text className="text-muted">
+                        Enter your driving license number (letters, numbers, and hyphens only)
+                      </Form.Text>
                     </Form.Group>
 
                     <Form.Group className="mb-3">

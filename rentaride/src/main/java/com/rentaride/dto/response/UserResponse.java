@@ -1,5 +1,4 @@
-
-// UserResponse.java
+// ==================== 3. UserResponse.java (ADD LICENSE NUMBER) ====================
 package com.rentaride.dto.response;
 
 import com.rentaride.enums.Role;
@@ -20,4 +19,9 @@ public class UserResponse {
     private Role role;
     private UserStatus status;
     private LocalDateTime createdAt;
+
+    // ==================== ADD THIS FIELD ====================
+    private String licenseNumber; // Only for customers
+    // ========================================================
 }
+

@@ -3,96 +3,110 @@ import axios from "../../api/axiosConfig";
 import { Button, Form, Table } from "react-bootstrap";
 import "../../styles/adminTables.css";
 
-
 const Cities = () => {
   const [cities, setCities] = useState([]);
   const [cityName, setCityName] = useState("");
 
   const loadCities = async () => {
     const res = await axios.get("/admin/cities");
-    setCities(res.data);
+    setCities(res.data.data);
   };
 
   const addCity = async () => {
+    if (!cityName.trim()) {
+      alert("Please enter a city name");
+      return;
+    }
     await axios.post("/admin/cities", { cityName });
     setCityName("");
     loadCities();
   };
 
   const deleteCity = async (id) => {
-  await axios.delete(`/admin/cities/${id}`);
-  loadCities();
-};
+    if (window.confirm("Are you sure you want to delete this city?")) {
+      await axios.delete(`/admin/cities/${id}`);
+      loadCities();
+    }
+  };
 
-const updateCity = async (id, oldName) => {
-  const newName = prompt("Enter new city name", oldName);
-  if (!newName) return;
+  const updateCity = async (id, oldName) => {
+    const newName = prompt("Enter new city name", oldName);
+    if (!newName || newName.trim() === "") return;
 
-  await axios.put(`/admin/cities/${id}`, { cityName: newName });
-  loadCities();
-};
+    await axios.put(`/admin/cities/${id}`, { cityName: newName });
+    loadCities();
+  };
 
   useEffect(() => {
     loadCities();
   }, []);
 
   return (
-    <>
-      <h4 >Manage Cities</h4>
-      <Form className="d-flex mb-3">
-        <Form.Control
-          placeholder="City Name"
-          value={cityName}
-          onChange={(e) => setCityName(e.target.value)}
-        />
-        <Button className="ms-2" onClick={addCity}>Add</Button>
-      </Form>
+    <div className="admin-container">
+      <h4 className="admin-header">Manage Cities</h4>
 
-      <Table hover responsive className="align-middle border-top">
-        <thead className="bg-white">
-          <tr className="text-secondary text-uppercase small fw-bold">
-            {/* text-center applied to headers */}
-            <th className="py-3 text-center" style={{ width: '120px' }}>Ref ID</th>
-            <th className="py-3 text-center">City Name</th>
-            <th className="py-3 text-center">Actions</th>
+      {/* Add City Form */}
+      <div className="form-card">
+        <div className="d-flex gap-2">
+          <Form.Control
+            placeholder="Enter city name"
+            value={cityName}
+            onChange={(e) => setCityName(e.target.value)}
+            onKeyPress={(e) => e.key === 'Enter' && addCity()}
+          />
+          <Button variant="primary" onClick={addCity}>
+            Add City
+          </Button>
+        </div>
+      </div>
+
+      {/* Cities Table */}
+      <Table hover responsive className="admin-table">
+        <thead>
+          <tr>
+            <th style={{ width: '120px' }}>ID</th>
+            <th>City Name</th>
+            <th style={{ width: '180px', textAlign: 'right' }}>Actions</th>
           </tr>
         </thead>
         <tbody>
-          {cities.map(c => (
-            <tr key={c.cityId}>
-              {/* text-center applied to data cells */}
-              <td className="text-center">
-                <span className="badge bg-secondary-subtle text-secondary px-2 py-1 font-monospace">
-                  #{c.cityId}
-                </span>
-              </td>
-              <td className="fw-bold text-dark text-center">
-                {c.cityName}
-              </td>
-              <td className="text-center">
-                {/* Centering the action group */}
-                <div className="d-flex justify-content-center gap-3">
-                  <Button 
-                    variant="link" 
-                    className="text-decoration-none p-0 text-primary fw-semibold"
-                    onClick={() => updateCity(c.cityId, c.cityName)}
-                  >
-                    Edit
-                  </Button>
-                  <Button 
-                    variant="link" 
-                    className="text-decoration-none p-0 text-danger fw-semibold"
-                    onClick={() => deleteCity(c.cityId)}
-                  >
-                    Delete
-                  </Button>
-                </div>
+          {cities.length === 0 ? (
+            <tr>
+              <td colSpan="3" className="text-center text-muted py-4">
+                No cities found. Add your first city above.
               </td>
             </tr>
-          ))}
+          ) : (
+            cities.map(c => (
+              <tr key={c.cityId}>
+                <td>
+                  <span className="id-badge">#{c.cityId}</span>
+                </td>
+                <td className="fw-semibold text-dark">
+                  {c.cityName}
+                </td>
+                <td>
+                  <div className="action-btns">
+                    <button 
+                      className="btn-action edit"
+                      onClick={() => updateCity(c.cityId, c.cityName)}
+                    >
+                      Edit
+                    </button>
+                    <button 
+                      className="btn-action delete"
+                      onClick={() => deleteCity(c.cityId)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))
+          )}
         </tbody>
       </Table>
-    </>
+    </div>
   );
 };
 

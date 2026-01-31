@@ -50,7 +50,9 @@ public class VendorService {
                 vendor.getRole(),
                 vendor.getStatus(),
                 vendor.getVerificationStatus(),
-                vendor.getCreatedAt()
+                vendor.getCreatedAt(),
+                vendor.getAadhaarNumber(),  // Plain text
+                vendor.getPanNumber()       // Plain text
         );
     }
 }

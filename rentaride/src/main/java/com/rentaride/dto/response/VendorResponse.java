@@ -1,4 +1,3 @@
-
 // VendorResponse.java
 package com.rentaride.dto.response;
 
@@ -22,5 +21,6 @@ public class VendorResponse {
     private UserStatus status;
     private VerificationStatus verificationStatus;
     private LocalDateTime createdAt;
-    // Note: Aadhaar and PAN are NEVER returned
+    private String aadhaarNumber; // Masked or decrypted version
+    private String panNumber;     // Masked or decrypted version
 }

@@ -4,14 +4,17 @@ import com.rentaride.dto.request.BookingRequest;
 import com.rentaride.dto.response.BookingResponse;
 import com.rentaride.entity.Booking;
 import com.rentaride.entity.Customer;
+import com.rentaride.entity.Payment;
 import com.rentaride.entity.Vehicle;
 import com.rentaride.enums.BookingStatus;
+import com.rentaride.enums.PaymentStatus;
 import com.rentaride.enums.VehicleStatus;
 import com.rentaride.exception.BadRequestException;
 import com.rentaride.exception.ForbiddenException;
 import com.rentaride.exception.ResourceNotFoundException;
 import com.rentaride.repository.BookingRepository;
 import com.rentaride.repository.CustomerRepository;
+import com.rentaride.repository.PaymentRepository;  // ADD THIS IMPORT
 import com.rentaride.util.ValidationUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,6 +24,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;  // ADD THIS IMPORT
 import java.util.stream.Collectors;
 
 @Service
@@ -31,6 +35,7 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final CustomerRepository customerRepository;
     private final VehicleService vehicleService;
+    private final PaymentRepository paymentRepository;  // ADD THIS DEPENDENCY
 
     @Transactional
     public BookingResponse createBooking(Long customerId, BookingRequest request) {
@@ -90,6 +95,12 @@ public class BookingService {
             throw new BadRequestException("Cannot cancel a booking that has already started");
         }
 
+        // ADD THIS CHECK - Prevent canceling bookings with successful payment
+        Optional<Payment> payment = paymentRepository.findByBooking_BookingId(bookingId);
+        if (payment.isPresent() && payment.get().getPaymentStatus() == PaymentStatus.SUCCESS) {
+            throw new BadRequestException("Cannot cancel booking with successful payment");
+        }
+
         booking.setBookingStatus(BookingStatus.CANCELLED);
         bookingRepository.save(booking);
     }
@@ -118,7 +129,11 @@ public class BookingService {
                 .collect(Collectors.toList());
     }
 
+    // UPDATED METHOD - Now includes payment status
     private BookingResponse convertToResponse(Booking booking) {
+        // Check if payment exists for this booking
+        Optional<Payment> payment = paymentRepository.findByBooking_BookingId(booking.getBookingId());
+
         return new BookingResponse(
                 booking.getBookingId(),
                 booking.getStartDate(),
@@ -128,7 +143,9 @@ public class BookingService {
                 booking.getCustomer().getUserId(),
                 booking.getCustomer().getName(),
                 booking.getVehicle().getVehicleId(),
-                booking.getVehicle().getModel()
+                booking.getVehicle().getModel(),
+                booking.getVehicle().getType().toString(),  // ADD vehicleType
+                payment.map(Payment::getPaymentStatus).orElse(null)  // ADD paymentStatus
         );
     }
 }

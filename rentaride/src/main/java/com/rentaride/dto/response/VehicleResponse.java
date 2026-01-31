@@ -1,7 +1,6 @@
-
-// VehicleResponse.java
 package com.rentaride.dto.response;
 
+import com.rentaride.enums.FuelType;
 import com.rentaride.enums.VehicleStatus;
 import com.rentaride.enums.VehicleType;
 import lombok.AllArgsConstructor;
@@ -20,9 +19,19 @@ public class VehicleResponse {
     private BigDecimal pricePerDay;
     private Boolean availability;
     private VehicleStatus status;
+
+    // ==================== NEW FIELDS ====================
+
+    private BigDecimal mileage;
+    private FuelType fuelType;
+    private Integer numberOfSeats;
+
+    // ====================================================
+
     private Long vendorId;
     private String vendorName;
     private Long pickupPointId;
     private String pickupPointName;
     private String cityName;
+    private String registrationNumber;
 }

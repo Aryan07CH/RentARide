@@ -1,5 +1,4 @@
-
-// VehicleRepository.java
+// ==================== 4. VehicleRepository.java (ADD METHOD) ====================
 package com.rentaride.repository;
 
 import com.rentaride.entity.Vehicle;
@@ -10,7 +9,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
@@ -21,4 +19,8 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
     @Query("SELECT v FROM Vehicle v WHERE v.pickupPoint.pickupPointId = :pickupPointId " +
             "AND v.status = 'APPROVED' AND v.availability = true")
     List<Vehicle> findAvailableVehiclesByPickupPoint(@Param("pickupPointId") Long pickupPointId);
+
+    // ==================== ADD THIS METHOD ====================
+    boolean existsByRegistrationNumber(String registrationNumber);
+    // =========================================================
 }

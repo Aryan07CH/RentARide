@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/vendor")
+@RequestMapping("/vendor") // ✅ FIX: removed "/api"
 @RequiredArgsConstructor
 public class VendorController {
 

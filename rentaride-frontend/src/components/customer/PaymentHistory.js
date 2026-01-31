@@ -1,6 +1,5 @@
-
 // ==================== src/components/customer/PaymentHistory.js ====================
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Container, Table, Badge, Alert, Card } from 'react-bootstrap';
 import axiosInstance from '../../api/axiosConfig';
 import Loader from '../common/Loader';
@@ -8,7 +7,7 @@ import { formatCurrency, formatDate } from '../../utils/validators';
 
 const PaymentHistory = () => {
   const [payments, setPayments] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -17,27 +16,10 @@ const PaymentHistory = () => {
 
   const fetchPayments = async () => {
     try {
-      setLoading(true);
-      const response = await axiosInstance.get('/customer/bookings');
-      
-      // Filter bookings that have payments
-      const bookingsWithPayments = response.data.data.filter(booking => 
-        booking.paymentStatus
-      );
-      
-      // Fetch payment details for each booking
-      const paymentsPromises = bookingsWithPayments.map(async (booking) => {
-        try {
-          const paymentResponse = await axiosInstance.get(`/customer/payments/booking/${booking.bookingId}`);
-          return paymentResponse.data.data;
-        } catch (err) {
-          return null;
-        }
-      });
-      
-      const paymentsData = await Promise.all(paymentsPromises);
-      setPayments(paymentsData.filter(p => p !== null));
+      const response = await axiosInstance.get('/customer/payments/history');
+      setPayments(response.data.data || []);
     } catch (err) {
+      console.error(err);
       setError('Failed to fetch payment history');
     } finally {
       setLoading(false);
@@ -53,15 +35,17 @@ const PaymentHistory = () => {
     return <Badge bg={variants[status] || 'secondary'}>{status}</Badge>;
   };
 
-  if (loading) return <Loader message="Loading payment history..." />;
+  if (loading) {
+    return <Loader message="Loading payment history..." />;
+  }
 
   return (
-    <Container>
+    <Container className="mt-3">
       <h2 className="mb-4 fw-bold">Payment History</h2>
 
       {error && <Alert variant="danger">{error}</Alert>}
 
-      {payments.length === 0 && !loading && (
+      {!error && payments.length === 0 && (
         <Alert variant="info">No payment history available.</Alert>
       )}
 
@@ -84,8 +68,12 @@ const PaymentHistory = () => {
                   <tr key={payment.paymentId}>
                     <td>#{payment.paymentId}</td>
                     <td>#{payment.bookingId}</td>
-                    <td className="fw-bold text-primary">{formatCurrency(payment.amount)}</td>
-                    <td><Badge bg="info">{payment.paymentMode}</Badge></td>
+                    <td className="fw-bold text-primary">
+                      {formatCurrency(payment.amount)}
+                    </td>
+                    <td>
+                      <Badge bg="info">{payment.paymentMode}</Badge>
+                    </td>
                     <td>{getPaymentStatusBadge(payment.paymentStatus)}</td>
                     <td>{formatDate(payment.paymentDate)}</td>
                   </tr>
