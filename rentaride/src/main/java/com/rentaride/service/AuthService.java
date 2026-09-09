@@ -126,14 +126,26 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
+        User user = userService.findByEmail(request.getEmail());
+
+        System.out.println("Email = " + request.getEmail());
+        System.out.println("Entered Password = " + request.getPassword());
+        System.out.println("DB Hash = " + user.getPassword());
+
+        System.out.println(
+                "MATCHES = " +
+                        passwordEncoder.matches(
+                                request.getPassword(),
+                                user.getPassword()
+                        )
+        );
+
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
                         request.getPassword()
                 )
         );
-
-        User user = userService.findByEmail(request.getEmail());
 
         // ==================== CHECK IF USER IS BLOCKED ====================
         if (user.getStatus() == UserStatus.BLOCKED) {
