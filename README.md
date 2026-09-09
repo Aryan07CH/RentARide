@@ -200,4 +200,5 @@ Project Type: CDAC Final Academic Project
 
 Year: 2026
 
-Developed By: [Your Name]
+Developed By: Team of 6
+
